@@ -481,7 +481,7 @@ const Hero = () => {
             <ul className="space-y-3">
               <li className="flex flex-col md:flex-row md:items-start items-center gap-3 text-slate-900 text-xl">
                 <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
-                <span className="text-center md:text-left">Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame renoveerimist vajavaid kortereid kiires korras. Aitame paberimajandusega</span>
+                <span className="text-center md:text-left">Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame renoveerimist vajavaid kortereid kiires korras.</span>
               </li>
             </ul>
           </div>
@@ -504,7 +504,7 @@ const Hero = () => {
           <img
             alt="Warm and cozy Estonian home interior"
             className="absolute inset-0 w-full h-full object-cover"
-            src="https://res.cloudinary.com/dd2c9clp5/image/upload/v1777741059/Untitled_design_1_nhrbb1.png"
+            src="https://res.cloudinary.com/dd2c9clp5/image/upload/v1777748700/Untitled_design_3_t6o7gs.png"
           />
         </motion.div>
       </div>
