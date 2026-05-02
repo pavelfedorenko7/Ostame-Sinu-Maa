@@ -481,7 +481,7 @@ const Hero = () => {
             <ul className="space-y-3">
               <li className="flex flex-col md:flex-row md:items-start items-center gap-3 text-slate-900 text-xl">
                 <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
-                <span>Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame renoveerimist vajavaid kortereid kiires korras. Aitame paberimajandusega</span>
+                <span className="text-center md:text-left">Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame renoveerimist vajavaid kortereid kiires korras. Aitame paberimajandusega</span>
               </li>
             </ul>
           </div>
