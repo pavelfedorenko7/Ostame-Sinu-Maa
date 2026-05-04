@@ -421,8 +421,9 @@ const Navbar = () => {
   return (
     <header className="fixed top-0 w-full z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-        <a className="text-xl font-bold font-display text-slate-900" href="#" id="logo">
-          Ostame Sinu Kinnisvara
+        <a className="flex items-center gap-3 text-xl font-bold font-display text-slate-900" href="#" id="logo">
+          <img src="/logo.svg" alt="Ostame Sinu Kinnisvara" className="h-10 w-auto" />
+          <span className="hidden sm:inline">Ostame Sinu Kinnisvara</span>
         </a>
         <nav className="hidden md:flex items-center gap-8">
           <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-all duration-200" href="#protsess">Protsess</a>
@@ -435,7 +436,7 @@ const Navbar = () => {
             href="#kontakt"
             id="nav-cta"
           >
-            Küsi pakkumist
+            SAADA VIHJE
           </a>
         </div>
       </div>
@@ -454,7 +455,7 @@ const Navbar = () => {
             href="#kontakt"
             onClick={() => setIsOpen(false)}
           >
-            Küsi pakkumist
+            SAADA VIHJE
           </a>
         </motion.div>
       )}
@@ -481,11 +482,18 @@ const Hero = () => {
             <ul className="space-y-3">
               <li className="flex flex-col md:flex-row md:items-start items-center gap-3 text-slate-900 text-xl">
                 <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
-                <span className="text-center md:text-left">Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame renoveerimist vajavaid kortereid kiires korras.</span>
+                <span className="text-center md:text-left">Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame igas seisus kinnisvara, ka renoveerimist vajavat.</span>
               </li>
             </ul>
           </div>
-          <div className="pt-4 flex justify-center md:justify-start">
+          <div className="pt-4 flex flex-col sm:flex-row justify-center md:justify-start gap-4 sm:gap-6">
+            <button
+              onClick={() => setIsOnboardingOpen(true)}
+              className="inline-flex items-center justify-center bg-primary text-white font-bold text-lg px-10 py-5 rounded-2xl hover:bg-primary-hover transition-all transform hover:scale-105 shadow-xl shadow-primary/20"
+              id="hero-cta"
+            >
+              SOOVIN MÜÜA
+            </button>
             <button
               onClick={() => setIsOnboardingOpen(true)}
               className="inline-flex items-center justify-center bg-primary text-white font-bold text-lg px-10 py-5 rounded-2xl hover:bg-primary-hover transition-all transform hover:scale-105 shadow-xl shadow-primary/20"
@@ -516,7 +524,7 @@ const Hero = () => {
 const Process = () => {
   const steps = [
     {
-      title: 'Saada vihje',
+      title: 'Saada päring',
       icon: (
         <picture>
           <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b_1f3fb/512.webp" type="image/webp" />
@@ -552,7 +560,7 @@ const Process = () => {
       ),
     },
     {
-      title: 'Sulle laekub 1000 €',
+      title: 'Notar kannab teile kogu summa',
       icon: (
         <picture>
           <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.webp" type="image/webp" />
@@ -612,11 +620,6 @@ const Terms = () => {
       desc: 'Hindame korterit, teeme pakkumise ja sobivusel korraldame kiire notari aja, et tehing saaks tehtud nädalatega.',
       icon: <Clock className="w-6 h-6 text-primary" />,
     },
-    {
-      title: 'Vaidluste lahendamine',
-      desc: 'Kui sama korteri kohta laekub mitu vihjet, kehtib "esimesena tulnud, esimesena teenindatud" põhimõte.',
-      icon: <Scale className="w-6 h-6 text-primary" />,
-    },
   ];
 
   return (
@@ -667,7 +670,7 @@ const ContactForm = () => {
       <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden relative z-10">
         <div className="p-8 md:p-12 lg:p-16">
           <h2 className="text-3xl md:text-4xl font-extrabold mb-12 text-slate-900 text-center tracking-tight" id="form-title">
-            Saada vihje juba siit
+            Saada vihje või päring juba siit
           </h2>
           <div className="pt-4">
             <button
@@ -675,7 +678,7 @@ const ContactForm = () => {
               className="w-full bg-primary text-white font-bold text-lg px-10 py-5 rounded-2xl hover:bg-primary-hover transition-all transform hover:scale-[1.02] shadow-xl shadow-primary/30 flex items-center justify-center gap-3"
               id="submit-form"
             >
-              <span>SAADA VIHJE</span>
+              <span>KÜSI PAKKUMIST</span>
               <Send size={20} />
             </button>
           </div>
@@ -692,7 +695,10 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto flex flex-col gap-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           <div className="flex flex-col gap-6 lg:col-span-1">
-            <span className="text-xl font-bold font-display tracking-tight text-white">Ostame Sinu Kinnisvara</span>
+            <div className="flex items-center gap-3">
+              <img src="/logo.svg" alt="Ostame Sinu Kinnisvara" className="h-10 w-auto" />
+              <span className="text-xl font-bold font-display tracking-tight text-white">Ostame Sinu Kinnisvara</span>
+            </div>
             <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
               Oleme spetsialiseerunud renoveerimist vajavate korterite ostmisele ja arendamisele Tallinnas ja Harjumaal.
             </p>
@@ -703,7 +709,8 @@ const Footer = () => {
             <div className="flex flex-col gap-4">
               <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
                 <Phone size={16} className="text-primary" />
-                +372 00000
+                +372 55538491
+                +372 59119589
               </a>
               <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@kinnisfix.ee">
                 <Mail size={16} className="text-primary" />
