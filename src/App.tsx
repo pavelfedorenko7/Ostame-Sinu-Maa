@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import emailjs from '@emailjs/browser';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   Menu,
@@ -62,13 +61,6 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-    if (publicKey) {
-      emailjs.init(publicKey);
-    }
-  }, []);
-
   const handleNext = () => {
     if (step < 5) {
       setStep(step + 1);
@@ -82,26 +74,21 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
   };
 
   const handleSubmit = async () => {
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-
-    if (!publicKey || !serviceId || !templateId) {
-      setSubmitError('EmailJS konfigureerimine puudub. Palun lisa VITE_EMAILJS_PUBLIC_KEY, VITE_EMAILJS_SERVICE_ID ja VITE_EMAILJS_TEMPLATE_ID oma .env faili.');
-      return;
-    }
+    const formName = 'kinnisvara-vihje';
 
     setSubmitError(null);
     setIsSubmitting(true);
 
     try {
-      await emailjs.send(serviceId, templateId, {
+      const payload = new URLSearchParams({
+        'form-name': formName,
+        'bot-field': '',
         propertyType: formData.propertyType,
-        rooms: formData.rooms,
+        rooms: String(formData.rooms ?? ''),
         area: formData.area,
         minPrice: formData.minPrice,
         maxPrice: formData.maxPrice,
-        timeline: formData.timeline,
+        timeline: formData.timeline ?? '',
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
@@ -110,9 +97,20 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
         hasModifications: formData.hasModifications === true ? 'Jah' : 'Ei',
         additionalNotes: formData.additionalNotes,
       });
+
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: payload.toString(),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Netlify form submission failed: ${response.status}`);
+      }
+
       setStep(5);
     } catch (error) {
-      console.error('EmailJS error:', error);
+      console.error('Netlify form error:', error);
       setSubmitError('Saatmisel tekkis viga. Palun proovi hiljem uuesti.');
     } finally {
       setIsSubmitting(false);
