@@ -35,6 +35,7 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
     propertyType: '',
     rooms: null,
     area: '',
+    address: '',
     minPrice: '',
     maxPrice: '',
     timeline: null,
@@ -47,7 +48,7 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
     additionalNotes: '',
   });
 
-  const isStep1Complete = Boolean(formData.propertyType && formData.rooms && formData.area);
+  const isStep1Complete = Boolean(formData.propertyType && formData.rooms && formData.area && formData.address);
   const isStep2Complete = Boolean(formData.minPrice !== '' && formData.maxPrice !== '' && formData.timeline);
   const isStep3Complete = Boolean(formData.name && formData.email && formData.phone && formData.contactConsent);
   const isStep4Complete = Boolean(formData.hasPets !== null && formData.hasModifications !== null && formData.additionalNotes.trim());
@@ -86,6 +87,7 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
         propertyType: formData.propertyType,
         rooms: String(formData.rooms ?? ''),
         area: formData.area,
+        address: formData.address,
         minPrice: formData.minPrice,
         maxPrice: formData.maxPrice,
         timeline: formData.timeline ?? '',
@@ -123,6 +125,7 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
       propertyType: '',
       rooms: null,
       area: '',
+      address: '',
       minPrice: '',
       maxPrice: '',
       timeline: null,
@@ -224,6 +227,16 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
                   value={formData.area}
                   onChange={(e: any) => setFormData({ ...formData, area: e.target.value })}
                   placeholder="nt. 65.5"
+                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-2">Aadress ja korteri nr</label>
+                <input
+                  type="text"
+                  value={formData.address}
+                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                  placeholder="nt. Pärnu mnt 10-5, Tallinn"
                   className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
                 />
               </div>
