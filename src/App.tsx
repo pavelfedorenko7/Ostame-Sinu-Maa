@@ -1,142 +1,179 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import {
-  Menu,
-  X,
   ArrowRight,
-  HandIcon,
-  Search,
-  Handshake,
-  PenLine,
-  Banknote,
-  Navigation,
-  Globe,
-  Layout,
-  MessageCircle,
+  Send,
   Phone,
   Mail,
   MapPin,
-  Send,
-  CloudUpload,
+  CheckCircle2,
+  Trophy,
+  Zap,
+  ChevronDown,
+  FileText,
+  Handshake,
+  ClipboardList,
   CreditCard,
   Building2,
   Lock,
   Clock,
-  Scale,
-  CheckCircle2,
-  ShieldCheck,
+  X,
+  ChevronLeft,
   ChevronRight,
-  ChevronLeft
 } from 'lucide-react';
 
-const OnboardingModal = ({ isOpen, onClose }: any) => {
+type LandTypeKey =
+  | 'elamumaa'
+  | 'metsamaa'
+  | 'pollumaa'
+  | 'tulundusmaa'
+  | 'arimaa'
+  | 'tootmismaa'
+  | 'suvila'
+  | 'krunt'
+  | 'rannamaa'
+  | 'detailplaneeringuga-krunt';
+
+type LandTypeEntry = {
+  key: LandTypeKey;
+  param: string;
+  label: string;
+  headlineSuffix: string;
+  pageUrl: string;
+};
+
+const LAND_TYPES: LandTypeEntry[] = [
+  { key: 'elamumaa', param: 'elamumaa', label: 'Elamumaa', headlineSuffix: 'elamumaa', pageUrl: '/elamumaa' },
+  { key: 'metsamaa', param: 'metsamaa', label: 'Metsamaa', headlineSuffix: 'metsamaa', pageUrl: '/metsamaa' },
+  { key: 'pollumaa', param: 'põllumaa', label: 'Põllumaa', headlineSuffix: 'põllumaa', pageUrl: '/pollumaa' },
+  { key: 'tulundusmaa', param: 'tulundusmaa', label: 'Tulundusmaa', headlineSuffix: 'tulundusmaa', pageUrl: '/tulundusmaa' },
+  { key: 'arimaa', param: 'ärimaa', label: 'Ärimaa', headlineSuffix: 'ärimaa', pageUrl: '/arimaa' },
+  { key: 'tootmismaa', param: 'tootmismaa', label: 'Tootmismaa', headlineSuffix: 'tootmismaa', pageUrl: '/tootmismaa' },
+  { key: 'suvila', param: 'suvila', label: 'Suvila', headlineSuffix: 'suvila', pageUrl: '/suvila' },
+  { key: 'krunt', param: 'krunn', label: 'Krunt', headlineSuffix: 'krundi', pageUrl: '/krunt' },
+  { key: 'rannamaa', param: 'rannamaa', label: 'Rannamaa', headlineSuffix: 'rannamaa', pageUrl: '/rannamaa' },
+  {
+    key: 'detailplaneeringuga-krunt',
+    param: 'detailplaneeringuga-krunn',
+    label: 'Detailplaneeringuga krunt',
+    headlineSuffix: 'detailplaneeringuga krundi',
+    pageUrl: '/detailplaneeringuga-krunt',
+  },
+];
+
+// ============================================================================
+// HOMEPAGE COMPONENTS
+// ============================================================================
+
+const HomePageTopBanner = () => (
+  <div className="w-full bg-primary text-white text-sm">
+    <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-center gap-2 text-center">
+      <span className="opacity-90">Soovid hoopis kinnisvara müüa?</span>
+      <a
+        href="https://ostamesinukinnisvara.ee"
+        className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline"
+      >
+        Vajuta siia <ArrowRight size={14} />
+      </a>
+    </div>
+  </div>
+);
+
+const HomePageNavbar = ({ onCtaClick }: { onCtaClick: () => void }) => {
+  const navigate = useNavigate();
+  return (
+    <header className="sticky top-0 w-full z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex justify-between items-center">
+        <a className="flex items-center gap-3 text-lg md:text-xl font-bold font-display text-slate-900" href="/" id="logo">
+          <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-9 md:h-10 w-auto" />
+          <span className="hidden sm:inline">Ostame Sinu Maa</span>
+        </a>
+
+        <nav className="hidden md:flex items-center gap-8">
+          <div className="relative group">
+            <button className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors flex items-center gap-2">
+              Maa tüübid <ChevronDown size={16} />
+            </button>
+            <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-slate-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+              {LAND_TYPES.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => navigate(t.pageUrl)}
+                  className="block w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-primary/5 hover:text-primary transition-colors first:rounded-t-lg last:rounded-b-lg"
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#protsess">Protsess</a>
+          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#tingimused">Tingimused</a>
+          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#kontakt">Kontakt</a>
+        </nav>
+
+        <button
+          onClick={onCtaClick}
+          className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-4 md:px-6 py-2.5 md:py-3 rounded-lg hover:bg-primary-hover transition-colors"
+        >
+          Soovin pakkumist
+        </button>
+      </div>
+    </header>
+  );
+};
+
+const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
-    propertyType: '',
-    rooms: null,
-    area: '',
-    address: '',
-    minPrice: '',
-    maxPrice: '',
-    timeline: null,
+    landType: '',
     name: '',
-    email: '',
     phone: '',
-    contactConsent: false,
-    hasPets: null,
-    hasModifications: null,
-    additionalNotes: '',
+    email: '',
+    description: '',
   });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const isStep1Complete = Boolean(formData.propertyType && formData.rooms && formData.area && formData.address);
-  const isStep2Complete = Boolean(formData.minPrice !== '' && formData.maxPrice !== '' && formData.timeline);
-  const isStep3Complete = Boolean(formData.name && formData.email && formData.phone && formData.contactConsent);
-  const isStep4Complete = Boolean(formData.hasPets !== null && formData.hasModifications !== null && formData.additionalNotes.trim());
+  const canSubmit = formData.name.trim() && formData.phone.trim();
 
-  const canAdvance =
-    (step === 1 && isStep1Complete) ||
-    (step === 2 && isStep2Complete) ||
-    (step === 3 && isStep3Complete) ||
-    (step === 4 && isStep4Complete);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  const handleNext = () => {
-    if (step < 5) {
-      setStep(step + 1);
-    }
-  };
-
-  const handleBack = () => {
-    if (step > 1) {
-      setStep(step - 1);
-    }
-  };
-
-  const handleSubmit = async () => {
-    const formName = 'kinnisvara-vihje';
-
-    setSubmitError(null);
-    setIsSubmitting(true);
-
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit || submitting) return;
+    setSubmitting(true);
+    setError(null);
     try {
-      const payload = new URLSearchParams({
-        'form-name': formName,
+      const body = new URLSearchParams({
+        'form-name': 'maa-paring',
         'bot-field': '',
-        propertyType: formData.propertyType,
-        rooms: String(formData.rooms ?? ''),
-        area: formData.area,
-        address: formData.address,
-        minPrice: formData.minPrice,
-        maxPrice: formData.maxPrice,
-        timeline: formData.timeline ?? '',
+        landType: formData.landType || 'Üldine päring',
         name: formData.name,
-        email: formData.email,
         phone: formData.phone,
-        contactConsent: formData.contactConsent ? 'Jah' : 'Ei',
-        hasPets: formData.hasPets === true ? 'Jah' : 'Ei',
-        hasModifications: formData.hasModifications === true ? 'Jah' : 'Ei',
-        additionalNotes: formData.additionalNotes,
+        email: formData.email,
+        description: formData.description,
       });
-
-      const response = await fetch('/', {
+      const res = await fetch('/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: payload.toString(),
+        body: body.toString(),
       });
-
-      if (!response.ok) {
-        throw new Error(`Netlify form submission failed: ${response.status}`);
-      }
-
-      setStep(5);
-    } catch (error) {
-      console.error('Netlify form error:', error);
-      setSubmitError('Saatmisel tekkis viga. Palun proovi hiljem uuesti.');
+      if (!res.ok) throw new Error(`Status ${res.status}`);
+      setSubmitted(true);
+    } catch (err) {
+      console.error(err);
+      setError('Saatmisel tekkis viga. Palun proovi hiljem uuesti.');
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
   const handleClose = () => {
     setStep(1);
-    setFormData({
-      propertyType: '',
-      rooms: null,
-      area: '',
-      address: '',
-      minPrice: '',
-      maxPrice: '',
-      timeline: null,
-      name: '',
-      email: '',
-      phone: '',
-      contactConsent: false,
-      hasPets: null,
-      hasModifications: null,
-      additionalNotes: '',
-    });
+    setFormData({ landType: '', name: '', phone: '', email: '', description: '' });
+    setSubmitted(false);
+    setError(null);
     onClose();
   };
 
@@ -148,493 +185,211 @@ const OnboardingModal = ({ isOpen, onClose }: any) => {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-sky-50 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto relative border border-sky-200"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto relative border border-slate-200"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-sky-200 sticky top-0 bg-sky-50 z-10">
+        <div className="flex items-center justify-between p-6 border-b border-slate-200 sticky top-0 bg-white z-10">
           <h2 className="text-xl font-bold text-slate-900">
-            {step === 1 && 'Kinnisvara detailid'}
-            {step === 2 && 'Teie ootused ja ajakava'}
-            {step === 3 && 'Kontaktandmed'}
-            {step === 4 && 'Täiendavad detailid'}
-            {step === 5 && 'Vorm edukalt esitatud!'}
+            {submitted ? 'Täname!' : 'Saada päring'}
           </h2>
-          <button
-            onClick={handleClose}
-            className="text-slate-500 hover:text-sky-700 transition-colors"
-          >
+          <button onClick={handleClose} className="text-slate-500 hover:text-slate-700 transition-colors">
             <X size={24} />
           </button>
         </div>
 
-        {/* Progress bar */}
-        {step !== 5 && (
-          <div className="h-1 bg-sky-200 flex">
-            <div
-              className="bg-sky-600 transition-all duration-300"
-              style={{ width: `${(step / 4) * 100}%` }}
-            ></div>
-          </div>
-        )}
-
-        {/* Content */}
         <div className="p-6">
-          {/* Step 1: Property Details */}
-          {step === 1 && (
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Kinnisvara tüüp</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['Korter', 'Majaosa', 'Maja'].map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => setFormData({ ...formData, propertyType: type })}
-                      className={`py-2 px-3 rounded-lg font-medium transition-all text-sm ${
-                        formData.propertyType === type
-                          ? 'bg-sky-600 text-white shadow-sm'
-                          : 'bg-white text-slate-700 border border-sky-200 hover:bg-sky-100'
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
+          {submitted ? (
+            <div className="space-y-6 text-center py-8">
+              <div className="flex justify-center">
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center">
+                  <CheckCircle2 size={48} className="text-primary" />
                 </div>
               </div>
-
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Tubade arv</label>
-                <div className="grid grid-cols-5 gap-2">
-                  {[1, 2, 3, 4, '5+'].map((room) => (
-                    <button
-                      key={room}
-                      onClick={() => setFormData({ ...formData, rooms: room })}
-                      className={`py-2 px-3 rounded-lg font-medium transition-all text-sm ${
-                        formData.rooms === room
-                          ? 'bg-sky-600 text-white shadow-sm'
-                          : 'bg-white text-slate-700 border border-sky-200 hover:bg-sky-100'
-                      }`}
-                    >
-                      {room}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Pindala (m²)</label>
-                <input
-                  type="number"
-                  value={formData.area}
-                  onChange={(e: any) => setFormData({ ...formData, area: e.target.value })}
-                  placeholder="nt. 65.5"
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Aadress ja korteri nr</label>
-                <input
-                  type="text"
-                  value={formData.address}
-                  onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  placeholder="nt. Pärnu mnt 10-5, Tallinn"
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
-                />
+                <h3 className="text-2xl font-bold text-slate-900 mb-2">Täname!</h3>
+                <p className="text-slate-600">Võtame teiega ühendust esimesel võimalusel.</p>
               </div>
             </div>
-          )}
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4" name="maa-paring" data-netlify="true">
+              <input type="hidden" name="form-name" value="maa-paring" />
+              <input type="text" name="bot-field" className="hidden" tabIndex={-1} autoComplete="off" />
 
-          {/* Step 2: Price & Timeline */}
-          {step === 2 && (
-            <div className="space-y-6">
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Soovitud hind</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-2">Miinimaalne (€)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="1000"
-                      value={formData.minPrice}
-                      onChange={(e: any) => setFormData({ ...formData, minPrice: e.target.value })}
-                      placeholder="0"
-                      className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-500 mb-2">Maksimaalne (€)</label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="1000"
-                      value={formData.maxPrice}
-                      onChange={(e: any) => setFormData({ ...formData, maxPrice: e.target.value })}
-                      placeholder="500000"
-                      className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
-                    />
-                  </div>
+                <label htmlFor="landType" className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Maa tüüp <span className="text-slate-400 font-normal">(valikuline)</span>
+                </label>
+                <div className="relative">
+                  <select
+                    id="landType"
+                    value={formData.landType}
+                    onChange={(e) => setFormData({ ...formData, landType: e.target.value })}
+                    className="w-full appearance-none px-4 py-3 pr-10 rounded-lg bg-white border border-slate-300 text-slate-900 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  >
+                    <option value="">-- Vali maa tüüp --</option>
+                    {LAND_TYPES.map((t) => (
+                      <option key={t.key} value={t.label}>{t.label}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Millal soovite müüa?</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['Kohe', '3-6 kuu', 'Ei müü'].map((option) => (
-                    <button
-                      key={option}
-                      onClick={() => setFormData({ ...formData, timeline: option })}
-                      className={`py-3 px-2 rounded-lg font-medium transition-all text-sm text-center ${
-                        formData.timeline === option
-                          ? 'bg-sky-600 text-white shadow-sm'
-                          : 'bg-white text-slate-700 border border-sky-200 hover:bg-sky-100'
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Step 3: Contact Details */}
-          {step === 3 && (
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Nimi</label>
+                <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Nimi <span className="text-red-500">*</span>
+                </label>
                 <input
+                  id="name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Sinu nimi"
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
+                  className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  required
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">E-post</label>
+                <label htmlFor="phone" className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Telefon <span className="text-red-500">*</span>
+                </label>
                 <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="nimi@email.ee"
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Telefoninumber</label>
-                <input
+                  id="phone"
                   type="tel"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="+372 5XXX XXXX"
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all"
+                  className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  required
                 />
               </div>
-              <div className="flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
-                  id="contact-pref"
-                  checked={formData.contactConsent}
-                  onChange={(e: any) => setFormData({ ...formData, contactConsent: e.target.checked })}
-                  className="w-4 h-4 accent-sky-600"
-                />
-                <label htmlFor="contact-pref" className="text-xs text-slate-600">
-                  Nõustun kontakteerimisega
+
+              <div>
+                <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  E-mail <span className="text-slate-400 font-normal">(valikuline)</span>
                 </label>
-              </div>
-            </div>
-          )}
-
-          {/* Step 4: Additional Details */}
-          {submitError && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {submitError}
-            </div>
-          )}
-          {step === 4 && (
-            <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Kas teil on koduloomad?</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { value: true, label: 'Jah' },
-                    { value: false, label: 'Ei' }
-                  ].map((option) => (
-                    <button
-                      key={option.label}
-                      onClick={() => setFormData({ ...formData, hasPets: option.value })}
-                      className={`py-3 px-4 rounded-lg font-medium transition-all ${
-                        formData.hasPets === option.value
-                          ? 'bg-sky-600 text-white shadow-sm'
-                          : 'bg-white text-slate-700 border border-sky-200 hover:bg-sky-100'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Kas korter vajab remonti?</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { value: true, label: 'Jah' },
-                    { value: false, label: 'Ei' }
-                  ].map((option) => (
-                    <button
-                      key={option.label}
-                      onClick={() => setFormData({ ...formData, hasModifications: option.value })}
-                      className={`py-3 px-4 rounded-lg font-medium transition-all ${
-                        formData.hasModifications === option.value
-                          ? 'bg-sky-600 text-white shadow-sm'
-                          : 'bg-white text-slate-700 border border-sky-200 hover:bg-sky-100'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold text-slate-700 mb-2">Lisainfo</label>
-                <textarea
-                  value={formData.additionalNotes}
-                  onChange={(e) => setFormData({ ...formData, additionalNotes: e.target.value })}
-                  placeholder="Kirjelda lühidalt..."
-                  className="w-full px-4 py-3 rounded-lg bg-white border border-sky-200 text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none transition-all resize-none min-h-[100px]"
+                <input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="nimi@email.ee"
+                  className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 />
               </div>
-            </div>
-          )}
 
-          {/* Step 5: Success */}
-          {step === 5 && (
-            <div className="space-y-6 text-center py-8">
-              <div className="flex justify-center">
-                <div className="w-20 h-20 bg-sky-100 rounded-full flex items-center justify-center">
-                  <CheckCircle2 size={48} className="text-sky-600" />
-                </div>
-              </div>
               <div>
-                <h3 className="text-2xl font-bold text-slate-900 mb-2">Tootikus edukailt esitatud!</h3>
-                <p className="text-slate-600 text-sm">Täname vihje eest!</p>
+                <label htmlFor="description" className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Lisainfo <span className="text-slate-400 font-normal">(valikuline)</span>
+                </label>
+                <textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Kirjelda lühidalt..."
+                  className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none min-h-[80px]"
+                />
               </div>
-              <div className="bg-white rounded-lg p-4 space-y-2 text-sm text-slate-700 border border-sky-200">
-                <p>⏱️ Kirjutame teile 24 tunni jooksul</p>
-              </div>
-            </div>
+
+              {error && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={!canSubmit || submitting}
+                className="w-full inline-flex items-center justify-center bg-primary text-white font-bold text-base px-6 py-4 rounded-xl hover:bg-primary-hover disabled:bg-slate-300 disabled:cursor-not-allowed transition-all gap-2"
+              >
+                {submitting ? 'Saadan...' : 'Soovin pakkumist'}
+                <Send size={18} />
+              </button>
+            </form>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="border-t border-sky-200 p-6 bg-sky-50 sticky bottom-0 flex gap-3">
-          {step !== 5 && (
-            <>
-              <button
-                onClick={handleBack}
-                disabled={step === 1}
-                className="flex-1 py-3 px-4 rounded-lg bg-white text-slate-700 border border-sky-200 font-semibold hover:bg-sky-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
-              >
-                <ChevronLeft size={18} />
-                Tagasi
-              </button>
-              <button
-                onClick={() => {
-                  if (step === 4) {
-                    if (isStep4Complete) {
-                      handleSubmit();
-                    }
-                    return;
-                  }
-
-                  if (canAdvance) {
-                    handleNext();
-                  }
-                }}
-                disabled={!canAdvance || isSubmitting}
-                className="flex-1 py-3 px-4 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 disabled:bg-sky-300 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
-              >
-                {step === 4 ? (isSubmitting ? 'Saatmine...' : 'Esita') : 'Edasi'}
-                <ChevronRight size={18} />
-              </button>
-            </>
-          )}
-          {step === 5 && (
+        {submitted && (
+          <div className="border-t border-slate-200 p-6 bg-slate-50 sticky bottom-0">
             <button
               onClick={handleClose}
-              className="w-full py-3 px-4 rounded-lg bg-sky-600 text-white font-semibold hover:bg-sky-700 transition-all"
+              className="w-full py-3 px-4 rounded-lg bg-primary text-white font-semibold hover:bg-primary-hover transition-all"
             >
               Sulge
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </motion.div>
     </div>
   );
 };
 
-const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <header className="fixed top-0 w-full z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-        <a className="flex items-center gap-3 text-xl font-bold font-display text-slate-900" href="#" id="logo">
-          <img src="/logo.svg" alt="Ostame Sinu Kinnisvara" className="h-10 w-auto" />
-          <span className="hidden sm:inline">Ostame Sinu Kinnisvara</span>
-        </a>
-        <nav className="hidden md:flex items-center gap-8">
-          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-all duration-200" href="#protsess">Protsess</a>
-          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-all duration-200" href="#tingimused">Tingimused</a>
-          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-all duration-200" href="#kontakt">Kontakt</a>
-        </nav>
-        <div className="hidden md:block">
-          <a
-            className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-6 py-3 rounded-lg hover:bg-primary-hover transition-colors"
-            href="#kontakt"
-            id="nav-cta"
+const HomeHero = ({ onCtaClick }: { onCtaClick: () => void }) => (
+  <section className="pt-32 pb-20 px-6 bg-slate-50 overflow-hidden">
+    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <motion.div
+        initial={{ opacity: 0, x: -30 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6 }}
+        className="flex flex-col gap-6 z-10 items-center md:items-start"
+      >
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-slate-900 text-center md:text-left">
+          OSTAME SINU MAA ÜLES EESTIS
+        </h1>
+        <div className="flex flex-col gap-4">
+          <ul className="space-y-3">
+            <li className="flex flex-col md:flex-row md:items-start items-center gap-3 text-slate-900 text-lg md:text-xl">
+              <CheckCircle2 className="w-6 h-6 text-primary shrink-0" />
+              <span className="text-center md:text-left">Ostame iga tüüpi maid — elamumaa, metsamaa, põllumaa, ärimaa ja muud. Saad pakkumise 24 tunniga.</span>
+            </li>
+          </ul>
+        </div>
+        <div className="pt-4 flex flex-col sm:flex-row justify-center md:justify-start gap-3 sm:gap-4">
+          <button
+            onClick={onCtaClick}
+            className="inline-flex items-center justify-center bg-primary text-white font-bold text-base md:text-lg px-8 py-4 rounded-xl hover:bg-primary-hover transition-all shadow-lg"
           >
-            SAADA VIHJE
+            Soovin pakkumist <ArrowRight size={20} className="ml-2" />
+          </button>
+          <a
+            href="#protsess"
+            className="inline-flex items-center justify-center bg-white border border-primary text-primary font-semibold text-base md:text-lg px-8 py-4 rounded-xl hover:bg-primary/5 transition-all"
+          >
+            Kuidas see käib?
           </a>
         </div>
-      </div>
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.8 }}
+        className="relative w-full aspect-[2/1]"
+      >
+        <img
+          alt="Eesti maastik"
+          className="w-full h-full object-cover rounded-2xl"
+          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80"
+        />
+      </motion.div>
+    </div>
+  </section>
+);
 
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="md:hidden bg-white border-b border-slate-200 px-6 py-8 flex flex-col gap-4"
-        >
-          <a className="text-lg font-semibold text-slate-600" href="#protsess" onClick={() => setIsOpen(false)}>Protsess</a>
-          <a className="text-lg font-semibold text-slate-600" href="#tingimused" onClick={() => setIsOpen(false)}>Tingimused</a>
-          <a className="text-lg font-semibold text-slate-600" href="#kontakt" onClick={() => setIsOpen(false)}>Kontakt</a>
-          <a
-            className="w-full inline-flex items-center justify-center bg-primary text-white font-semibold px-6 py-4 rounded-lg"
-            href="#kontakt"
-            onClick={() => setIsOpen(false)}
-          >
-            SAADA VIHJE
-          </a>
-        </motion.div>
-      )}
-    </header>
-  );
-};
-
-const Hero = () => {
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+const HomeProcess = () => {
+  const steps = [
+    { title: 'Saada päring', desc: 'Täida vorm ja saada meile oma maa andmed.' },
+    { title: 'Hindame maad', desc: 'Vaatame üle kiiresti ja saadame pakkumise.' },
+    { title: 'Sõlmime tehingu', desc: 'Turvaline tehing notari juures.' },
+    { title: 'Saad raha', desc: 'Maksame kiiresti sinu kontole.' },
+    { title: 'Kõik valmis', desc: 'Maa on nüüd meie käes.' },
+  ];
 
   return (
-    <section className="pt-32 pb-20 px-6 bg-slate-50 overflow-hidden">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.6 }}
-          className="flex flex-col gap-6 z-10 items-center md:items-start"
-        >
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-slate-900 text-center md:text-left" id="hero-title">
-            OSTAME SINU KINNISVARA TALLINNAS JA HARJUMAAL
-          </h1>
-          <div className="flex flex-col gap-4">
-            <ul className="space-y-3">
-              <li className="flex flex-col md:flex-row md:items-start items-center gap-3 text-slate-900 text-xl">
-                <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
-                <span className="text-center md:text-left">Maksame eduka vihje eest 1000 € PUHTALT KÄTTE! Ostame igas seisus kinnisvara, ka renoveerimist vajavat.</span>
-              </li>
-            </ul>
-          </div>
-          <div className="pt-4 flex flex-col sm:flex-row justify-center md:justify-start gap-4 sm:gap-6">
-            <button
-              onClick={() => setIsOnboardingOpen(true)}
-              className="inline-flex items-center justify-center bg-primary text-white font-bold text-lg px-10 py-5 rounded-2xl hover:bg-primary-hover transition-all transform hover:scale-105 shadow-xl shadow-primary/20"
-              id="hero-cta"
-            >
-              SOOVIN MÜÜA
-            </button>
-            <button
-              onClick={() => setIsOnboardingOpen(true)}
-              className="inline-flex items-center justify-center bg-primary text-white font-bold text-lg px-10 py-5 rounded-2xl hover:bg-primary-hover transition-all transform hover:scale-105 shadow-xl shadow-primary/20"
-              id="hero-cta"
-            >
-              SAADA VIHJE
-            </button>
-          </div>
-        </motion.div>
-        <motion.div
-           initial={{ opacity: 0, scale: 0.95 }}
-           animate={{ opacity: 1, scale: 1 }}
-           transition={{ duration: 0.8 }}
-           className="relative w-full aspect-[2/1]"
-        >
-          <img
-            alt="Warm and cozy Estonian home interior"
-            className="absolute inset-0 w-full h-full object-cover"
-            src="https://res.cloudinary.com/dd2c9clp5/image/upload/v1777748700/Untitled_design_3_t6o7gs.png"
-          />
-        </motion.div>
-      </div>
-      <OnboardingModal isOpen={isOnboardingOpen} onClose={() => setIsOnboardingOpen(false)} />
-    </section>
-  );
-};
-
-const Process = () => {
-  const steps = [
-    {
-      title: 'Saada päring',
-      icon: (
-        <picture>
-          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b_1f3fb/512.webp" type="image/webp" />
-          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b_1f3fb/512.gif" alt="👋" width="48" height="48" />
-        </picture>
-      ),
-    },
-    {
-      title: 'Vaatame üle 24h jooksul',
-      icon: (
-        <picture>
-          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f50e/512.webp" type="image/webp" />
-          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f50e/512.gif" alt="🔎" width="48" height="48" />
-        </picture>
-      ),
-    },
-    {
-      title: 'Teeme omanikule ostupakkumise',
-      icon: (
-        <picture>
-          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d_1f3fb/512.webp" type="image/webp" />
-          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d_1f3fb/512.gif" alt="🤝" width="48" height="48" />
-        </picture>
-      ),
-    },
-    {
-      title: 'Sõlmime tehingu notaris',
-      icon: (
-        <picture>
-          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/270f_fe0f/512.webp" type="image/webp" />
-          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/270f_fe0f/512.gif" alt="✏" width="48" height="48" />
-        </picture>
-      ),
-    },
-    {
-      title: 'Notar kannab teile kogu summa',
-      icon: (
-        <picture>
-          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.webp" type="image/webp" />
-          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.gif" alt="💸" width="48" height="48" />
-        </picture>
-      ),
-    },
-  ];
-return (
     <section className="py-24 px-6 bg-white" id="protsess">
       <div className="max-w-7xl mx-auto">
-        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900" id="process-title">Kuidas see käib?</h2>
+        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900">Kuidas see käib?</h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 relative">
-          <div className="hidden md:block absolute top-[40px] left-[10%] right-[10%] h-[2px] bg-slate-100 z-0"></div>
+          <div className="hidden md:block absolute top-[40px] left-[10%] right-[10%] h-[2px] bg-slate-200 z-0" />
           {steps.map((step, idx) => (
             <motion.div
               key={idx}
@@ -643,13 +398,12 @@ return (
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
               className="flex flex-col items-center text-center relative z-10"
-              id={`step-${idx + 1}`}
             >
-              <div className="w-20 h-20 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mb-6">
-                {step.icon}
+              <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary flex items-center justify-center mb-4 font-bold text-xl text-primary">
+                {idx + 1}
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">{step.title}</h3>
-              <p className="text-sm text-slate-500 leading-relaxed max-w-[200px]">{step.desc}</p>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed max-w-[180px]">{step.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -658,35 +412,35 @@ return (
   );
 };
 
-const Terms = () => {
+const HomeTerms = () => {
   const terms = [
     {
-      title: 'Vihjetasu maksmise tingimused',
-      desc: '1000€ makstakse välja pärast eduka notariaalse tehingu toimumist. Summa kantakse sinu poolt määratud pangakontole.',
-      icon: <CreditCard className="w-6 h-6 text-primary" />,
+      title: 'Kiire otsus',
+      desc: 'Hindame sinu maa ja teeme pakkumise 24 tunni jooksul.',
+      icon: <Zap className="w-6 h-6 text-primary" />,
     },
     {
-      title: 'Milliseid kortereid otsime?',
-      desc: 'Otsime renoveerimist vajavaid kortereid Tallinnas ja Harjumaal, mis ei ole veel avalikul turul müügis.',
-      icon: <Building2 className="w-6 h-6 text-primary" />,
-    },
-    {
-      title: 'Kontaktandmete jagamine ja konfidentsiaalsus',
-      desc: 'Kõik edastatud andmed on rangelt konfidentsiaalsed. Me ei jaga kolmandatele osapooltele vihje andja ega korteri omaniku andmeid.',
+      title: 'Turvaline tehing',
+      desc: 'Kõik vormistatakse notari juures. Oled kaitstud ja kindel.',
       icon: <Lock className="w-6 h-6 text-primary" />,
     },
     {
-      title: 'Tehinguni jõudmine',
-      desc: 'Hindame korterit, teeme pakkumise ja sobivusel korraldame kiire notari aja, et tehing saaks tehtud nädalatega.',
+      title: 'Aus hind',
+      desc: 'Pakkumise teeme turuhinna järgi, ilma salakooditeta.',
+      icon: <Trophy className="w-6 h-6 text-primary" />,
+    },
+    {
+      title: 'Kiire maksmine',
+      desc: 'Pärast tehingu sõlmimist saad raha kiiresti oma kontole.',
       icon: <Clock className="w-6 h-6 text-primary" />,
     },
   ];
 
   return (
-    <section className="py-24 px-6 bg-slate-50" id="tingimused">
+    <section className="py-24 px-6 bg-surface-bg" id="tingimused">
       <div className="max-w-7xl mx-auto">
-        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900" id="terms-title">Tingimused</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900">Miks valida meie?</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {terms.map((term, idx) => (
             <motion.div
               key={idx}
@@ -695,15 +449,12 @@ const Terms = () => {
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
               className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-4"
-              id={`term-${idx + 1}`}
             >
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-primary/5 rounded-lg">
-                  {term.icon}
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 leading-tight">{term.title}</h3>
+              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center">
+                {term.icon}
               </div>
-              <p className="text-sm text-slate-500 leading-relaxed">{term.desc}</p>
+              <h3 className="text-lg font-bold text-slate-900">{term.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">{term.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -712,98 +463,657 @@ const Terms = () => {
   );
 };
 
-const ContactForm = () => {
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
-
-  return (
-    <section
-      className="py-24 px-6 relative"
-      id="kontakt"
-      style={{
-        backgroundImage: `url('https://ecity.solarisbus.com/wp-content/uploads/2022/11/rsz_2adobestock_3948170061-scaled.jpg')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed'
-      }}
-    >
-      <div className="absolute inset-0 bg-slate-100/80"></div>
-      <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden relative z-10">
+const HomeContactForm = ({ onCtaClick }: { onCtaClick: () => void }) => (
+  <section className="py-24 px-6 relative" id="kontakt">
+    <div className="absolute inset-0 bg-primary/10" />
+    <div className="max-w-3xl mx-auto relative z-10">
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
         <div className="p-8 md:p-12 lg:p-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-12 text-slate-900 text-center tracking-tight" id="form-title">
-            Saada vihje või päring juba siit
+          <h2 className="text-3xl md:text-4xl font-extrabold mb-6 text-slate-900 text-center">
+            Saada maa müümise päring
           </h2>
-          <div className="pt-4">
-            <button
-              onClick={() => setIsOnboardingOpen(true)}
-              className="w-full bg-primary text-white font-bold text-lg px-10 py-5 rounded-2xl hover:bg-primary-hover transition-all transform hover:scale-[1.02] shadow-xl shadow-primary/30 flex items-center justify-center gap-3"
-              id="submit-form"
-            >
-              <span>KÜSI PAKKUMIST</span>
-              <Send size={20} />
-            </button>
-          </div>
+          <p className="text-center text-lg text-slate-600 mb-10">
+            Täida lühike vorm ja saad esmase pakkumise 24 tunni jooksul.
+          </p>
+          <button
+            onClick={onCtaClick}
+            className="w-full bg-primary text-white font-bold text-lg px-8 py-5 rounded-xl hover:bg-primary-hover transition-all shadow-lg flex items-center justify-center gap-2"
+          >
+            Saada päring <Send size={20} />
+          </button>
         </div>
       </div>
-      <OnboardingModal isOpen={isOnboardingOpen} onClose={() => setIsOnboardingOpen(false)} />
+    </div>
+  </section>
+);
+
+const HomeFooter = () => (
+  <footer className="w-full bg-slate-900 text-white pt-16 pb-10 px-6">
+    <div className="max-w-7xl mx-auto flex flex-col gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-3">
+            <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-10 w-auto" />
+            <span className="text-xl font-bold font-display tracking-tight">Ostame Sinu Maa</span>
+          </div>
+          <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
+            Ostame maid üle Eesti — kiire, mugav, aus hind. Teenust pakub FIA Solutions.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Kontakt</h4>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
+            <Phone size={16} className="text-accent" />
+            +372 5XXX XXXX
+          </a>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamessinumaa.ee">
+            <Mail size={16} className="text-accent" />
+            info@ostamessinumaa.ee
+          </a>
+          <p className="text-slate-300 flex items-center gap-3 text-sm">
+            <MapPin size={16} className="text-accent" />
+            Eesti
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Lingid</h4>
+          <a href="https://ostamesinukinnisvara.ee" className="text-slate-300 hover:text-white transition-colors text-sm inline-flex items-center gap-2">
+            Soovid kinnisvara müüa? <ArrowRight size={14} />
+          </a>
+          <a href="#" className="text-slate-300 hover:text-white transition-colors text-sm">Privaatsuspoliitika</a>
+          <a href="#" className="text-slate-300 hover:text-white transition-colors text-sm">Kasutustingimused</a>
+        </div>
+      </div>
+
+      <div className="border-t border-slate-800 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-slate-500 font-medium">
+        <p>© 2026 Ostame Sinu Maa. Kõik õigused kaitstud.</p>
+        <p>ostamessinumaa.ee</p>
+      </div>
+    </div>
+  </footer>
+);
+
+const HomePage = () => {
+  const [modalOpen, setModalOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 font-sans selection:bg-primary/20 selection:text-primary">
+      <HomePageTopBanner />
+      <HomePageNavbar onCtaClick={() => setModalOpen(true)} />
+      <main className="flex-grow">
+        <HomeHero onCtaClick={() => setModalOpen(true)} />
+        <HomeProcess />
+        <HomeTerms />
+        <HomeContactForm onCtaClick={() => setModalOpen(true)} />
+      </main>
+      <HomeFooter />
+      <HomeHeroModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
+    </div>
+  );
+};
+
+// ============================================================================
+// SERVICE PAGE COMPONENTS
+// ============================================================================
+
+const TopBanner = () => (
+  <div className="w-full bg-primary text-white text-sm">
+    <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-center gap-2 text-center">
+      <span className="opacity-90">Soovid hoopis kinnisvara müüa?</span>
+      <a
+        href="https://ostamesinukinnisvara.ee"
+        className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline"
+      >
+        Vajuta siia <ArrowRight size={14} />
+      </a>
+    </div>
+  </div>
+);
+
+const Navbar = ({ entry, onCtaClick }: { entry: LandTypeEntry; onCtaClick: () => void }) => {
+  const navigate = useNavigate();
+
+  return (
+    <header className="sticky top-0 w-full z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex justify-between items-center">
+        <a className="flex items-center gap-3 text-lg md:text-xl font-bold font-display text-slate-900" href="/" id="logo">
+          <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-9 md:h-10 w-auto" />
+          <span className="hidden sm:inline">Ostame Sinu Maa</span>
+        </a>
+
+        <nav className="hidden md:flex items-center gap-8">
+          <div className="relative group">
+            <button className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors flex items-center gap-2">
+              Maa tüübid <ChevronDown size={16} />
+            </button>
+            <div className="absolute top-full left-0 mt-1 w-48 bg-white border border-slate-200 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+              {LAND_TYPES.map((t) => (
+                <button
+                  key={t.key}
+                  onClick={() => navigate(t.pageUrl)}
+                  className="block w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-primary/5 hover:text-primary transition-colors first:rounded-t-lg last:rounded-b-lg"
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#protsess">Protsess</a>
+          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#kkk">KKK</a>
+          <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#kontakt">Kontakt</a>
+        </nav>
+
+        <button
+          onClick={onCtaClick}
+          className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-4 md:px-6 py-2.5 md:py-3 rounded-lg hover:bg-primary-hover transition-colors"
+        >
+          Soovin pakkumist
+        </button>
+      </div>
+    </header>
+  );
+};
+
+const Hero = ({ entry, onCtaClick }: { entry: LandTypeEntry; onCtaClick: () => void }) => (
+  <section className="relative overflow-hidden">
+    <div className="absolute inset-0">
+      <img
+        alt="Eesti maastik"
+        className="w-full h-full object-cover"
+        src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=80"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-slate-900/80 via-slate-900/60 to-slate-900/30" />
+    </div>
+    <div className="relative max-w-7xl mx-auto px-6 py-24 md:py-32 lg:py-40">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        className="max-w-2xl text-white"
+      >
+        <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight">
+          Ostame sinu {entry.headlineSuffix}
+        </h1>
+        <p className="mt-5 text-xl md:text-2xl font-semibold text-accent">
+          Kiire. Mugav. Aus hind.
+        </p>
+        <p className="mt-4 text-base md:text-lg text-white/90 max-w-xl">
+          Oled maaomanik? Täida lühike vorm ja saad esmase pakkumise 24 tunni jooksul.
+        </p>
+        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={onCtaClick}
+            className="inline-flex items-center justify-center bg-accent text-slate-900 font-bold text-base md:text-lg px-8 py-4 rounded-xl hover:bg-accent-hover transition-all shadow-lg"
+          >
+            Soovin pakkumist
+            <ArrowRight size={20} className="ml-2" />
+          </button>
+          <a
+            href="#protsess"
+            className="inline-flex items-center justify-center bg-white/10 backdrop-blur text-white border border-white/30 font-semibold text-base md:text-lg px-8 py-4 rounded-xl hover:bg-white/20 transition-all"
+          >
+            Kuidas see käib?
+          </a>
+        </div>
+      </motion.div>
+    </div>
+  </section>
+);
+
+const ProblemHook = ({ entry }: { entry: LandTypeEntry }) => (
+  <section className="py-20 md:py-24 px-6 bg-surface-bg">
+    <div className="max-w-4xl mx-auto text-center">
+      <motion.h2
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className="text-3xl md:text-5xl font-extrabold leading-tight text-slate-900"
+      >
+        Oled {entry.label.toLowerCase()}i omanik ning ei tea, kus või kellele on {entry.headlineSuffix} müüa?
+      </motion.h2>
+      <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto">
+        Meie ostame maa otse — ilma maakleri ja vahendustasudeta. Saad ausa pakkumise ja kiire tehingu.
+      </p>
+    </div>
+  </section>
+);
+
+type LeadFormProps = { defaultLandType: string };
+
+const LeadForm = ({ defaultLandType }: LeadFormProps) => {
+  const [form, setForm] = useState({
+    landType: defaultLandType,
+    name: '',
+    phone: '',
+    email: '',
+    description: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setForm((f) => ({ ...f, landType: defaultLandType }));
+  }, [defaultLandType]);
+
+  const canSubmit = form.name.trim() && form.phone.trim() && form.landType;
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!canSubmit || submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const body = new URLSearchParams({
+        'form-name': 'maa-paring',
+        'bot-field': '',
+        landType: form.landType,
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+        description: form.description,
+      });
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      });
+      if (!res.ok) throw new Error(`Status ${res.status}`);
+      setSubmitted(true);
+    } catch (err) {
+      console.error(err);
+      setError('Saatmisel tekkis viga. Palun proovi hiljem uuesti.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-8 md:p-10 text-center">
+        <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <CheckCircle2 className="w-9 h-9 text-primary" />
+        </div>
+        <h3 className="mt-5 text-2xl font-bold text-slate-900">Täname!</h3>
+        <p className="mt-2 text-slate-600">Võtame teiega ühendust esimesel võimalusel.</p>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 md:p-8 space-y-4"
+      name="maa-paring"
+      data-netlify="true"
+    >
+      <input type="hidden" name="form-name" value="maa-paring" />
+      <input type="text" name="bot-field" className="hidden" tabIndex={-1} autoComplete="off" />
+
+      <div>
+        <label htmlFor="landType" className="block text-sm font-semibold text-slate-700 mb-1.5">
+          Maa tüüp <span className="text-red-500">*</span>
+        </label>
+        <div className="relative">
+          <select
+            id="landType"
+            value={form.landType}
+            onChange={(e) => setForm({ ...form, landType: e.target.value })}
+            className="w-full appearance-none px-4 py-3 pr-10 rounded-lg bg-white border border-slate-300 text-slate-900 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+          >
+            {LAND_TYPES.map((t) => (
+              <option key={t.key} value={t.label}>{t.label}</option>
+            ))}
+          </select>
+          <ChevronDown size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1.5">
+          Nimi <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="name"
+          type="text"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          placeholder="Sinu nimi"
+          className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="phone" className="block text-sm font-semibold text-slate-700 mb-1.5">
+          Telefon <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="phone"
+          type="tel"
+          value={form.phone}
+          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          placeholder="+372 5XXX XXXX"
+          className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+          required
+        />
+      </div>
+
+      <div>
+        <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1.5">
+          E-mail <span className="text-slate-400 font-normal">(valikuline)</span>
+        </label>
+        <input
+          id="email"
+          type="email"
+          value={form.email}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
+          placeholder="nimi@email.ee"
+          className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="description" className="block text-sm font-semibold text-slate-700 mb-1.5">
+          Kirjeldus / Asukoht <span className="text-slate-400 font-normal">(valikuline)</span>
+        </label>
+        <textarea
+          id="description"
+          value={form.description}
+          onChange={(e) => setForm({ ...form, description: e.target.value })}
+          placeholder="Nt. katastritunnus, asukoht, pindala"
+          className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all resize-none min-h-[100px]"
+        />
+      </div>
+
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={!canSubmit || submitting}
+        className="w-full inline-flex items-center justify-center bg-primary text-white font-bold text-base px-6 py-4 rounded-xl hover:bg-primary-hover disabled:bg-slate-300 disabled:cursor-not-allowed transition-all gap-2"
+      >
+        {submitting ? 'Saadan...' : 'Soovin pakkumist'}
+        <Send size={18} />
+      </button>
+    </form>
+  );
+};
+
+const LeadFormSection = ({ entry }: { entry: LandTypeEntry }) => (
+  <section className="py-20 md:py-24 px-6 bg-surface-container" id="kontakt">
+    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+      <div>
+        <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
+          Saada päring — saad pakkumise 24h jooksul
+        </h2>
+        <p className="mt-5 text-lg text-slate-600">
+          Täida lühike vorm ja meie spetsialist võtab sinuga ühendust. Pakkumine on tasuta ja sind ei kohusta millekski.
+        </p>
+        <ul className="mt-6 space-y-3">
+          {[
+            'Tasuta ja kohustusteta pakkumine',
+            'Vastame 24 tunni jooksul',
+            'Konfidentsiaalne — ainult sinu ja meie vahel',
+            'Tehing notari juures, turvaline ja kiire',
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-3 text-slate-700">
+              <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <LeadForm defaultLandType={entry.label} />
+    </div>
+  </section>
+);
+
+const TrustStats = () => {
+  const stats = [
+    { icon: <Trophy className="w-7 h-7 text-accent" />, value: '5+', label: 'Aastat kogemust' },
+    { icon: <CheckCircle2 className="w-7 h-7 text-accent" />, value: '200+', label: 'Edukat tehingut' },
+    { icon: <Zap className="w-7 h-7 text-accent" />, value: '24h', label: 'Esmane pakkumine' },
+  ];
+  return (
+    <section className="py-16 md:py-20 px-6 bg-primary text-white">
+      <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
+        {stats.map((s, i) => (
+          <motion.div
+            key={s.label}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: i * 0.1 }}
+            className="text-center"
+          >
+            <div className="mx-auto w-14 h-14 rounded-full bg-white/10 flex items-center justify-center">
+              {s.icon}
+            </div>
+            <div className="mt-4 text-4xl md:text-5xl font-extrabold">{s.value}</div>
+            <div className="mt-1 text-sm font-semibold uppercase tracking-wider text-white/80">{s.label}</div>
+          </motion.div>
+        ))}
+      </div>
     </section>
   );
 };
 
-const Footer = () => {
+const Process = () => {
+  const steps = [
+    {
+      icon: <ClipboardList className="w-7 h-7 text-primary" />,
+      title: 'Saada päring',
+      desc: 'Täida lühike vorm ja saada meile oma maa andmed.',
+    },
+    {
+      icon: <FileText className="w-7 h-7 text-primary" />,
+      title: 'Saad pakkumise',
+      desc: 'Hindame sinu maa ja saadame pakkumise 24 tunni jooksul.',
+    },
+    {
+      icon: <Handshake className="w-7 h-7 text-primary" />,
+      title: 'Sõlmime tehingu',
+      desc: 'Kiire ja turvaline tehingu vormistamine notari juures.',
+    },
+  ];
   return (
-    <footer className="w-full bg-slate-900 text-white pt-20 pb-12 px-6">
-      <div className="max-w-7xl mx-auto flex flex-col gap-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
-          <div className="flex flex-col gap-6 lg:col-span-1">
-            <div className="flex items-center gap-3">
-              <img src="/logo.svg" alt="Ostame Sinu Kinnisvara" className="h-10 w-auto" />
-              <span className="text-xl font-bold font-display tracking-tight text-white">Ostame Sinu Kinnisvara</span>
-            </div>
-            <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-              Oleme spetsialiseerunud renoveerimist vajavate korterite ostmisele ja arendamisele Tallinnas ja Harjumaal.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-6">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-primary">Kontakt</h4>
-            <div className="flex flex-col gap-4">
-              <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
-                <Phone size={16} className="text-primary" />
-                +372 55538491
-                +372 59119589
-              </a>
-              <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@kinnisfix.ee">
-                <Mail size={16} className="text-primary" />
-                info@ostamesinukinnisvara.ee
-              </a>
-              <p className="text-slate-300 flex items-center gap-3 text-sm">
-                <MapPin size={16} className="text-primary" />
-                Tallinn
-              </p>
-            </div>
-          </div>
+    <section className="py-20 md:py-24 px-6 bg-white" id="protsess">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">Kuidas see käib?</h2>
+          <p className="mt-4 text-lg text-slate-600">Kolm sammu pakkumisest kuni tehinguni.</p>
         </div>
-
-        <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500 font-medium">
-          <p>© 2026 Ostame Sinu Kinnisvara. Kõik õigused kaitstud.</p>
+        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
+          {steps.map((s, i) => (
+            <motion.div
+              key={s.title}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.1 }}
+              className="bg-surface-bg rounded-2xl p-8 border border-slate-200"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
+                  {s.icon}
+                </div>
+                <div className="text-3xl font-extrabold text-primary/30">{String(i + 1).padStart(2, '0')}</div>
+              </div>
+              <h3 className="mt-6 text-xl font-bold text-slate-900">{s.title}</h3>
+              <p className="mt-2 text-slate-600 leading-relaxed">{s.desc}</p>
+            </motion.div>
+          ))}
         </div>
       </div>
-    </footer>
+    </section>
+  );
+};
+
+const FAQ = () => {
+  const items = [
+    {
+      q: 'Milliseid maid te ostate?',
+      a: 'Ostame igat tüüpi maid üle Eesti — elamumaa, metsamaa, põllumaa, ärimaa, tootmismaa, suvilad, krundid, rannamaad ja detailplaneeringuga krundid.',
+    },
+    {
+      q: 'Kui kiiresti saan pakkumise?',
+      a: 'Esmase pakkumise saadame 24 tunni jooksul peale päringu saamist. Suuremate või keerukamate tükkide puhul võib vastus võtta pisut kauem.',
+    },
+    {
+      q: 'Kas maa seisund või suurus on oluline?',
+      a: 'Ostame nii väikseid kui suuri tükke ja erinevas seisundis maid. Kui maa on hooldamata või sellega kaasnevad mingid piirangud, ütle seda päringus — leiame lahenduse.',
+    },
+    {
+      q: 'Kas tehing on turvaline?',
+      a: 'Jah. Tehing vormistatakse alati notari juures, kõik dokumendid ja ülekanded liiguvad ametliku protsessi kohaselt. Sina ei riski millegagi.',
+    },
+    {
+      q: 'Kas te ostate ka kaugemal asuvaid maid?',
+      a: 'Jah, tegutseme üle Eesti. Asukoht ei ole takistuseks — saada päring ja vaatame koos.',
+    },
+  ];
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section className="py-20 md:py-24 px-6 bg-surface-bg" id="kkk">
+      <div className="max-w-3xl mx-auto">
+        <div className="text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">Korduma kippuvad küsimused</h2>
+          <p className="mt-4 text-lg text-slate-600">Vastused kõige sagedasematele küsimustele.</p>
+        </div>
+        <div className="mt-10 space-y-3">
+          {items.map((it, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={it.q} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <button
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left"
+                >
+                  <span className="font-bold text-slate-900 text-base md:text-lg">{it.q}</span>
+                  <ChevronDown
+                    size={20}
+                    className={`shrink-0 text-primary transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="overflow-hidden"
+                    >
+                      <p className="px-6 pb-5 text-slate-600 leading-relaxed">{it.a}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const Footer = () => (
+  <footer className="w-full bg-slate-900 text-white pt-16 pb-10 px-6">
+    <div className="max-w-7xl mx-auto flex flex-col gap-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-3">
+            <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-10 w-auto" />
+            <span className="text-xl font-bold font-display tracking-tight">Ostame Sinu Maa</span>
+          </div>
+          <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
+            Ostame maid üle Eesti — kiire, mugav, aus hind. Teenust pakub FIA Solutions.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Kontakt</h4>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
+            <Phone size={16} className="text-accent" />
+            +372 5XXX XXXX
+          </a>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamessinumaa.ee">
+            <Mail size={16} className="text-accent" />
+            info@ostamessinumaa.ee
+          </a>
+          <p className="text-slate-300 flex items-center gap-3 text-sm">
+            <MapPin size={16} className="text-accent" />
+            Eesti
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-4">
+          <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Lisaks</h4>
+          <a href="https://ostamesinukinnisvara.ee" className="text-slate-300 hover:text-white transition-colors text-sm inline-flex items-center gap-2">
+            Soovid kinnisvara müüa? <ArrowRight size={14} />
+          </a>
+          <a href="#" className="text-slate-300 hover:text-white transition-colors text-sm">Privaatsuspoliitika</a>
+          <a href="#" className="text-slate-300 hover:text-white transition-colors text-sm">Kasutustingimused</a>
+        </div>
+      </div>
+
+      <div className="border-t border-slate-800 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-slate-500 font-medium">
+        <p>© 2026 Ostame Sinu Maa. Kõik õigused kaitstud.</p>
+        <p>ostamessinumaa.ee</p>
+      </div>
+    </div>
+  </footer>
+);
+
+const LandTypePage = ({ entry }: { entry: LandTypeEntry }) => {
+  useEffect(() => {
+    const title = `Ostame sinu ${entry.headlineSuffix} — kiire, mugav, aus hind`;
+    document.title = title;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc) {
+      desc.setAttribute(
+        'content',
+        `Müüd ${entry.label.toLowerCase()}? Saada päring ja saad pakkumise 24 tunni jooksul. Kiire, mugav, aus hind.`
+      );
+    }
+  }, [entry]);
+
+  const scrollToForm = () => {
+    document.getElementById('kontakt')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-surface-bg font-sans selection:bg-primary/20 selection:text-primary" id="app-root">
+      <TopBanner />
+      <Navbar entry={entry} onCtaClick={scrollToForm} />
+      <main className="flex-grow">
+        <Hero entry={entry} onCtaClick={scrollToForm} />
+        <ProblemHook entry={entry} />
+        <LeadFormSection entry={entry} />
+        <TrustStats />
+        <Process />
+        <FAQ />
+      </main>
+      <Footer />
+    </div>
   );
 };
 
 export default function App() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 font-sans selection:bg-primary/20 selection:text-primary" id="app-root">
-      <Navbar />
-      <main className="flex-grow">
-        <Hero />
-        <Process />
-        <Terms />
-        <ContactForm />
-      </main>
-      <Footer />
-    </div>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      {LAND_TYPES.map((entry) => (
+        <Route path={entry.pageUrl} element={<LandTypePage entry={entry} />} />
+      ))}
+    </Routes>
   );
 }
-

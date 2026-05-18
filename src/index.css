@@ -1,14 +1,16 @@
-@import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Work+Sans:wght@400;500;600&display=swap');
+@import "tailwindcss";
 
 @theme {
   --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Manrope", sans-serif;
 
-  --color-primary: #0061a5;
-  --color-primary-hover: #00497e;
-  --color-surface-bg: #f8f9ff;
-  --color-surface-container: #ebeef7;
+  --color-primary: #2f5d3a;
+  --color-primary-hover: #234629;
+  --color-accent: #d4a93a;
+  --color-accent-hover: #b88f25;
+  --color-surface-bg: #f7f6f1;
+  --color-surface-container: #ecebe3;
   --color-surface-lowest: #ffffff;
 }
 
