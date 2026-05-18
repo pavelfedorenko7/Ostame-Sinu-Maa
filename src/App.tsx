@@ -1,8 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   ArrowRight,
+  Menu,
   Send,
   Phone,
   Mail,
@@ -43,6 +45,11 @@ type LandTypeEntry = {
   pageUrl: string;
 };
 
+type NavSectionLink = {
+  label: string;
+  target: string;
+};
+
 const LAND_TYPES: LandTypeEntry[] = [
   { key: 'elamumaa', param: 'elamumaa', label: 'Elamumaa', headlineSuffix: 'elamumaa', pageUrl: '/elamumaa' },
   { key: 'metsamaa', param: 'metsamaa', label: 'Metsamaa', headlineSuffix: 'metsamaa', pageUrl: '/metsamaa' },
@@ -61,6 +68,181 @@ const LAND_TYPES: LandTypeEntry[] = [
     pageUrl: '/detailplaneeringuga-krunt',
   },
 ];
+
+const HOME_NAV_SECTIONS: NavSectionLink[] = [
+  { label: 'Protsess', target: 'protsess' },
+  { label: 'Tingimused', target: 'tingimused' },
+  { label: 'Kontakt', target: 'kontakt' },
+];
+
+const SERVICE_NAV_SECTIONS: NavSectionLink[] = [
+  { label: 'Protsess', target: 'protsess' },
+  { label: 'KKK', target: 'kkk' },
+  { label: 'Kontakt', target: 'kontakt' },
+];
+
+const scrollToSection = (targetId: string) => {
+  const element = document.getElementById(targetId);
+  if (!element) return;
+
+  const topOffset = 96;
+  const elementTop = element.getBoundingClientRect().top + window.scrollY - topOffset;
+  window.scrollTo({ top: Math.max(elementTop, 0), behavior: 'smooth' });
+};
+
+const MobileNavDrawer = ({
+  sections,
+  onLandTypeClick,
+}: {
+  sections: NavSectionLink[];
+  onLandTypeClick: (pageUrl: string) => void;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [landTypesOpen, setLandTypesOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  const closeMenu = () => {
+    setOpen(false);
+    setLandTypesOpen(false);
+  };
+
+  const handleSectionClick = (targetId: string) => {
+    closeMenu();
+    scrollToSection(targetId);
+  };
+
+  const handleLandTypeClick = (pageUrl: string) => {
+    closeMenu();
+    onLandTypeClick(pageUrl);
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+        aria-label="Ava menüü"
+      >
+        <Menu size={22} />
+      </button>
+
+      {typeof document !== 'undefined'
+        ? createPortal(
+            <AnimatePresence>
+              {open && (
+                <>
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="fixed inset-0 z-[60] bg-black/40 md:hidden"
+                    onClick={closeMenu}
+                  />
+
+                  <motion.aside
+                    initial={{ x: '100%' }}
+                    animate={{ x: 0 }}
+                    exit={{ x: '100%' }}
+                    transition={{ type: 'tween', duration: 0.28 }}
+                    className="fixed inset-y-0 right-0 z-[70] flex w-[min(100vw,22rem)] flex-col bg-white shadow-2xl md:hidden"
+                  >
+                    <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                      <div className="flex items-center gap-3">
+                        <img src="/ostamesinumaa.svg" alt="Ostame Sinu Maa" className="h-8 w-auto" />
+                        <span className="text-sm font-bold text-slate-900">Menüü</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={closeMenu}
+                        className="inline-flex items-center justify-center rounded-full p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                        aria-label="Sulge menüü"
+                      >
+                        <X size={22} />
+                      </button>
+                    </div>
+
+                    <div className="relative flex-1 overflow-hidden">
+                      <motion.div
+                        initial={false}
+                        animate={{ x: landTypesOpen ? '-100%' : 0 }}
+                        transition={{ type: 'tween', duration: 0.28 }}
+                        className="absolute inset-0 overflow-y-auto px-5 py-6"
+                      >
+                        <div className="space-y-3">
+                          <button
+                            type="button"
+                            onClick={() => setLandTypesOpen(true)}
+                            className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-left text-base font-semibold text-slate-900 transition-colors hover:bg-slate-100"
+                          >
+                            <span>Maa tüübid</span>
+                            <ChevronRight size={18} className="text-slate-500" />
+                          </button>
+
+                          {sections.map((section) => (
+                            <button
+                              key={section.target}
+                              type="button"
+                              onClick={() => handleSectionClick(section.target)}
+                              className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-4 text-left text-base font-semibold text-slate-900 transition-colors hover:bg-primary/5 hover:text-primary"
+                            >
+                              <span>{section.label}</span>
+                              <ChevronRight size={18} className="text-slate-400" />
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+
+                      <motion.div
+                        initial={false}
+                        animate={{ x: landTypesOpen ? 0 : '100%' }}
+                        transition={{ type: 'tween', duration: 0.28 }}
+                        className="absolute inset-0 overflow-y-auto px-5 py-6"
+                      >
+                        <div className="flex items-center justify-between mb-6">
+                          <button
+                            type="button"
+                            onClick={() => setLandTypesOpen(false)}
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-900"
+                          >
+                            <ChevronLeft size={18} />
+                            Tagasi
+                          </button>
+                          <span className="text-sm font-semibold text-slate-400">Maa tüübid</span>
+                        </div>
+
+                        <div className="space-y-3">
+                          {LAND_TYPES.map((type) => (
+                            <button
+                              key={type.key}
+                              type="button"
+                              onClick={() => handleLandTypeClick(type.pageUrl)}
+                              className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-4 text-left text-base font-semibold text-slate-900 transition-colors hover:bg-primary/5 hover:text-primary"
+                            >
+                              <span>{type.label}</span>
+                              <ChevronRight size={18} className="text-slate-400" />
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    </div>
+                  </motion.aside>
+                </>
+              )}
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+};
 
 // ============================================================================
 // HOMEPAGE COMPONENTS
@@ -113,12 +295,15 @@ const HomePageNavbar = ({ onCtaClick }: { onCtaClick: () => void }) => {
           <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#kontakt">Kontakt</a>
         </nav>
 
-        <button
-          onClick={onCtaClick}
-          className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-4 md:px-6 py-2.5 md:py-3 rounded-lg hover:bg-primary-hover transition-colors"
-        >
-          Soovin pakkumist
-        </button>
+        <div className="flex items-center gap-2 md:gap-0">
+          <MobileNavDrawer sections={HOME_NAV_SECTIONS} onLandTypeClick={(pageUrl) => navigate(pageUrl)} />
+          <button
+            onClick={onCtaClick}
+            className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-4 md:px-6 py-2.5 md:py-3 rounded-lg hover:bg-primary-hover transition-colors"
+          >
+            Soovin pakkumist
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -137,7 +322,7 @@ const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = formData.name.trim() && formData.phone.trim();
+  const canSubmit = formData.name.trim() && formData.phone.trim() && formData.email.trim() && formData.landType;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -223,7 +408,7 @@ const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
               <div>
                 <label htmlFor="landType" className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  Maa tüüp <span className="text-slate-400 font-normal">(valikuline)</span>
+                  Maa tüüp <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <select
@@ -231,6 +416,7 @@ const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                     value={formData.landType}
                     onChange={(e) => setFormData({ ...formData, landType: e.target.value })}
                     className="w-full appearance-none px-4 py-3 pr-10 rounded-lg bg-white border border-slate-300 text-slate-900 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    required
                   >
                     <option value="">-- Vali maa tüüp --</option>
                     {LAND_TYPES.map((t) => (
@@ -273,7 +459,7 @@ const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
               <div>
                 <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1.5">
-                  E-mail <span className="text-slate-400 font-normal">(valikuline)</span>
+                  E-mail <span className="text-red-500">*</span>
                 </label>
                 <input
                   id="email"
@@ -282,6 +468,7 @@ const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="nimi@email.ee"
                   className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                  required
                 />
               </div>
 
@@ -415,7 +602,7 @@ const HomeProcess = () => {
       ),
     },
     {
-      title: 'Maksame kiiresti sinu kontole',
+      title: 'Raha sinu kontole',
       desc: 'Saad raha kiiresti oma kontole.',
       icon: (
         <picture>
@@ -425,8 +612,8 @@ const HomeProcess = () => {
       ),
     },
     {
-      title: 'Maa on nüüd meie käes',
-      desc: 'Maa on nüüd meie käes.',
+      title: 'Tehing vormistatud',
+      desc: 'Tehing on lõpuni viidud.',
       icon: (
         <picture>
           <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/270f_fe0f/512.webp" type="image/webp" />
@@ -716,12 +903,15 @@ const Navbar = ({ entry, onCtaClick }: { entry: LandTypeEntry; onCtaClick: () =>
           <a className="text-sm font-semibold text-slate-600 hover:text-primary transition-colors" href="#kontakt">Kontakt</a>
         </nav>
 
-        <button
-          onClick={onCtaClick}
-          className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-4 md:px-6 py-2.5 md:py-3 rounded-lg hover:bg-primary-hover transition-colors"
-        >
-          Soovin pakkumist
-        </button>
+        <div className="flex items-center gap-2 md:gap-0">
+          <MobileNavDrawer sections={SERVICE_NAV_SECTIONS} onLandTypeClick={(pageUrl) => navigate(pageUrl)} />
+          <button
+            onClick={onCtaClick}
+            className="inline-flex items-center justify-center bg-primary text-white font-semibold text-sm px-4 md:px-6 py-2.5 md:py-3 rounded-lg hover:bg-primary-hover transition-colors"
+          >
+            Soovin pakkumist
+          </button>
+        </div>
       </div>
     </header>
   );
@@ -782,7 +972,7 @@ const ProblemHook = ({ entry }: { entry: LandTypeEntry }) => (
         viewport={{ once: true }}
         className="text-3xl md:text-5xl font-extrabold leading-tight text-slate-900"
       >
-        Oled {entry.label.toLowerCase()}i omanik ning ei tea, kus või kellele on {entry.headlineSuffix} müüa?
+        Oled {entry.label.toLowerCase()} omanik ning ei tea, kus või kellele on {entry.headlineSuffix} müüa?
       </motion.h2>
       <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto">
         Meie ostame maa otse - ilma maakleri ja vahendustasudeta. Saad ausa pakkumise ja kiire tehingu.
@@ -809,7 +999,7 @@ const LeadForm = ({ defaultLandType }: LeadFormProps) => {
     setForm((f) => ({ ...f, landType: defaultLandType }));
   }, [defaultLandType]);
 
-  const canSubmit = form.name.trim() && form.phone.trim() && form.landType;
+  const canSubmit = form.name.trim() && form.phone.trim() && form.landType && form.email.trim();
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -875,6 +1065,7 @@ const LeadForm = ({ defaultLandType }: LeadFormProps) => {
             value={form.landType}
             onChange={(e) => setForm({ ...form, landType: e.target.value })}
             className="w-full appearance-none px-4 py-3 pr-10 rounded-lg bg-white border border-slate-300 text-slate-900 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+            required
           >
             {LAND_TYPES.map((t) => (
               <option key={t.key} value={t.label}>{t.label}</option>
@@ -916,7 +1107,7 @@ const LeadForm = ({ defaultLandType }: LeadFormProps) => {
 
       <div>
         <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1.5">
-          E-mail <span className="text-slate-400 font-normal">(valikuline)</span>
+          E-mail <span className="text-red-500">*</span>
         </label>
         <input
           id="email"
@@ -925,6 +1116,7 @@ const LeadForm = ({ defaultLandType }: LeadFormProps) => {
           onChange={(e) => setForm({ ...form, email: e.target.value })}
           placeholder="nimi@email.ee"
           className="w-full px-4 py-3 rounded-lg bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+          required
         />
       </div>
 
@@ -991,7 +1183,7 @@ const LeadFormSection = ({ entry }: { entry: LandTypeEntry }) => (
 const TrustStats = () => {
   const stats = [
     { icon: <Trophy className="w-7 h-7 text-accent" />, value: '5+', label: 'Aastat kogemust' },
-    { icon: <CheckCircle2 className="w-7 h-7 text-accent" />, value: '200+', label: 'Edukat tehingut' },
+    { icon: <CheckCircle2 className="w-7 h-7 text-accent" />, value: '100+', label: 'Edukat tehingut' },
     { icon: <Zap className="w-7 h-7 text-accent" />, value: '24h', label: 'Esmane pakkumine' },
   ];
   return (
@@ -1191,6 +1383,8 @@ const Footer = () => (
 
 const LandTypePage = ({ entry }: { entry: LandTypeEntry }) => {
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+
     const title = `Ostame sinu ${entry.headlineSuffix} - kiire, mugav, aus hind`;
     document.title = title;
     const desc = document.querySelector('meta[name="description"]');
