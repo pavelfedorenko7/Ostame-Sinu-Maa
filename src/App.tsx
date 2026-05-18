@@ -210,7 +210,14 @@ const HomeHeroModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" name="maa-paring" data-netlify="true">
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-4"
+              name="maa-paring"
+              method="POST"
+              data-netlify="true"
+              netlify-honeypot="bot-field"
+            >
               <input type="hidden" name="form-name" value="maa-paring" />
               <input type="text" name="bot-field" className="hidden" tabIndex={-1} autoComplete="off" />
 
@@ -334,13 +341,13 @@ const HomeHero = ({ onCtaClick }: { onCtaClick: () => void }) => (
         className="flex flex-col gap-6 z-10 items-center md:items-start"
       >
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-slate-900 text-center md:text-left">
-          OSTAME SINU MAA ÜLES EESTIS
+          OSTAME SINU MAA EESTIS
         </h1>
         <div className="flex flex-col gap-4">
           <ul className="space-y-3">
             <li className="flex flex-col md:flex-row md:items-start items-center gap-3 text-slate-900 text-lg md:text-xl">
               <CheckCircle2 className="w-6 h-6 text-primary shrink-0" />
-              <span className="text-center md:text-left">Ostame iga tüüpi maid — elamumaa, metsamaa, põllumaa, ärimaa ja muud. Saad pakkumise 24 tunniga.</span>
+              <span className="text-center md:text-left">Ostame iga tüüpi maid - elamumaa, metsamaa, põllumaa, ärimaa ja muud. Saad pakkumise 24 tunni jooksul.</span>
             </li>
           </ul>
         </div>
@@ -377,19 +384,66 @@ const HomeHero = ({ onCtaClick }: { onCtaClick: () => void }) => (
 
 const HomeProcess = () => {
   const steps = [
-    { title: 'Saada päring', desc: 'Täida vorm ja saada meile oma maa andmed.' },
-    { title: 'Hindame maad', desc: 'Vaatame üle kiiresti ja saadame pakkumise.' },
-    { title: 'Sõlmime tehingu', desc: 'Turvaline tehing notari juures.' },
-    { title: 'Saad raha', desc: 'Maksame kiiresti sinu kontole.' },
-    { title: 'Kõik valmis', desc: 'Maa on nüüd meie käes.' },
+    {
+      title: 'Saada päring',
+      desc: 'Täida vorm ja saada meile oma maa andmed.',
+      icon: (
+        <picture>
+          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b_1f3fb/512.webp" type="image/webp" />
+          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b_1f3fb/512.gif" alt="wave" width="48" height="48" />
+        </picture>
+      ),
+    },
+    {
+      title: 'Vaatame üle 24h jooksul',
+      desc: 'Vaatame üle kiiresti ja saadame pakkumise.',
+      icon: (
+        <picture>
+          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f50e/512.webp" type="image/webp" />
+          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f50e/512.gif" alt="search" width="48" height="48" />
+        </picture>
+      ),
+    },
+    {
+      title: 'Turvaline tehing notari juures',
+      desc: 'Tehing vormistatakse notari juures.',
+      icon: (
+        <picture>
+          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d_1f3fb/512.webp" type="image/webp" />
+          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f91d_1f3fb/512.gif" alt="handshake" width="48" height="48" />
+        </picture>
+      ),
+    },
+    {
+      title: 'Maksame kiiresti sinu kontole',
+      desc: 'Saad raha kiiresti oma kontole.',
+      icon: (
+        <picture>
+          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.webp" type="image/webp" />
+          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.gif" alt="money" width="48" height="48" />
+        </picture>
+      ),
+    },
+    {
+      title: 'Maa on nüüd meie käes',
+      desc: 'Maa on nüüd meie käes.',
+      icon: (
+        <picture>
+          <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/270f_fe0f/512.webp" type="image/webp" />
+          <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/270f_fe0f/512.gif" alt="pen" width="48" height="48" />
+        </picture>
+      ),
+    },
   ];
 
   return (
     <section className="py-24 px-6 bg-white" id="protsess">
       <div className="max-w-7xl mx-auto">
-        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900">Kuidas see käib?</h2>
+        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900" id="process-title">
+          Kuidas see käib?
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 relative">
-          <div className="hidden md:block absolute top-[40px] left-[10%] right-[10%] h-[2px] bg-slate-200 z-0" />
+          <div className="hidden md:block absolute top-[40px] left-[10%] right-[10%] h-[2px] bg-slate-100 z-0" />
           {steps.map((step, idx) => (
             <motion.div
               key={idx}
@@ -398,12 +452,13 @@ const HomeProcess = () => {
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
               className="flex flex-col items-center text-center relative z-10"
+              id={`step-${idx + 1}`}
             >
-              <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary flex items-center justify-center mb-4 font-bold text-xl text-primary">
-                {idx + 1}
+              <div className="w-20 h-20 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mb-6">
+                {step.icon}
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">{step.title}</h3>
-              <p className="text-sm text-slate-600 leading-relaxed max-w-[180px]">{step.desc}</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">{step.title}</h3>
+              <p className="text-sm text-slate-500 leading-relaxed max-w-[200px]">{step.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -439,7 +494,7 @@ const HomeTerms = () => {
   return (
     <section className="py-24 px-6 bg-surface-bg" id="tingimused">
       <div className="max-w-7xl mx-auto">
-        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900">Miks valida meie?</h2>
+        <h2 className="text-3xl md:text-4xl text-center mb-20 text-slate-900">Miks valida meid?</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {terms.map((term, idx) => (
             <motion.div
@@ -462,6 +517,36 @@ const HomeTerms = () => {
     </section>
   );
 };
+
+const Testimonials = ({
+  title,
+  items,
+}: {
+  title: string;
+  items: { name: string; role: string; quote: string }[];
+}) => (
+  <section className="py-24 px-6 bg-white" id="tagasiside">
+    <div className="max-w-6xl mx-auto">
+      <h2 className="text-3xl md:text-4xl text-center mb-16 text-slate-900">{title}</h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {items.map((item) => (
+          <div key={`${item.name}-${item.role}`} className="bg-white rounded-2xl border border-slate-200 shadow-lg p-8">
+            <div className="flex items-center gap-1 text-amber-400 text-lg">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <span key={i}>★</span>
+              ))}
+            </div>
+            <p className="mt-4 text-slate-700 leading-relaxed">“{item.quote}”</p>
+            <div className="mt-6">
+              <div className="font-bold text-slate-900">{item.name}</div>
+              <div className="text-sm text-slate-500">{item.role}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
 
 const HomeContactForm = ({ onCtaClick }: { onCtaClick: () => void }) => (
   <section className="py-24 px-6 relative" id="kontakt">
@@ -501,21 +586,23 @@ const HomeFooter = () => (
           </p>
         </div>
 
-        <div className="flex flex-col gap-4">
-          <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Kontakt</h4>
-          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
-            <Phone size={16} className="text-accent" />
-            +372 5XXX XXXX
-          </a>
-          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamessinumaa.ee">
-            <Mail size={16} className="text-accent" />
-            info@ostamessinumaa.ee
-          </a>
-          <p className="text-slate-300 flex items-center gap-3 text-sm">
-            <MapPin size={16} className="text-accent" />
-            Eesti
-          </p>
-        </div>
+          <div className="flex flex-col gap-6">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-primary">Kontakt</h4>
+            <div className="flex flex-col gap-4">
+              <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
+                <Phone size={16} className="text-primary" />
+                +372 55538491
+              </a>
+              <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamesinumaa.ee">
+                <Mail size={16} className="text-primary" />
+                info@ostamesinumaa.ee
+              </a>
+              <p className="text-slate-300 flex items-center gap-3 text-sm">
+                <MapPin size={16} className="text-primary" />
+                Tallinn
+              </p>
+            </div>
+          </div>
 
         <div className="flex flex-col gap-4">
           <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Lingid</h4>
@@ -529,7 +616,7 @@ const HomeFooter = () => (
 
       <div className="border-t border-slate-800 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-slate-500 font-medium">
         <p>© 2026 Ostame Sinu Maa. Kõik õigused kaitstud.</p>
-        <p>ostamessinumaa.ee</p>
+        <p>ostamesinumaa.ee</p>
       </div>
     </div>
   </footer>
@@ -537,6 +624,26 @@ const HomeFooter = () => (
 
 const HomePage = () => {
   const [modalOpen, setModalOpen] = useState(false);
+  const testimonials = [
+    {
+      name: 'Jaanus',
+      role: 'Metsaomanik Võrumaalt',
+      quote:
+        'Pakkumine tuli kiiresti ja suhtlus oli selge. Sain rahulikult otsustada ning tehing läks lõpuks väga sujuvalt.',
+    },
+    {
+      name: 'Kristi',
+      role: 'Maaomanik Tartumaalt',
+      quote:
+        'Võrdlesin mitut varianti, kuid siin oli kõige asjalikum lähenemine. Jäime tingimustes kiiresti kokkuleppele.',
+    },
+    {
+      name: 'Raja',
+      role: 'Maaomanik Harjumaalt',
+      quote:
+        'Lubadused pidasid paika ja raha jõudis kontole kohe pärast tehingut. Väga professionaalne kogemus.',
+    },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 font-sans selection:bg-primary/20 selection:text-primary">
@@ -546,6 +653,7 @@ const HomePage = () => {
         <HomeHero onCtaClick={() => setModalOpen(true)} />
         <HomeProcess />
         <HomeTerms />
+        <Testimonials title="Mida meie kliendid räägivad?" items={testimonials} />
         <HomeContactForm onCtaClick={() => setModalOpen(true)} />
       </main>
       <HomeFooter />
@@ -748,7 +856,9 @@ const LeadForm = ({ defaultLandType }: LeadFormProps) => {
       onSubmit={handleSubmit}
       className="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 md:p-8 space-y-4"
       name="maa-paring"
+      method="POST"
       data-netlify="true"
+      netlify-honeypot="bot-field"
     >
       <input type="hidden" name="form-name" value="maa-paring" />
       <input type="text" name="bot-field" className="hidden" tabIndex={-1} autoComplete="off" />
@@ -1035,19 +1145,19 @@ const Footer = () => (
             <span className="text-xl font-bold font-display tracking-tight">Ostame Sinu Maa</span>
           </div>
           <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-            Ostame maid üle Eesti — kiire, mugav, aus hind. Teenust pakub FIA Solutions.
+            Ostame maid üle Eesti - kiire, mugav, aus hind.
           </p>
         </div>
 
         <div className="flex flex-col gap-4">
           <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Kontakt</h4>
-          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+37255538491">
             <Phone size={16} className="text-accent" />
-            +372 5XXX XXXX
+              +372 55538491
           </a>
-          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamessinumaa.ee">
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamesinumaa.ee">
             <Mail size={16} className="text-accent" />
-            info@ostamessinumaa.ee
+            info@ostamesinumaa.ee
           </a>
           <p className="text-slate-300 flex items-center gap-3 text-sm">
             <MapPin size={16} className="text-accent" />
@@ -1067,7 +1177,7 @@ const Footer = () => (
 
       <div className="border-t border-slate-800 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-slate-500 font-medium">
         <p>© 2026 Ostame Sinu Maa. Kõik õigused kaitstud.</p>
-        <p>ostamessinumaa.ee</p>
+        <p>ostamesinumaa.ee</p>
       </div>
     </div>
   </footer>
@@ -1090,6 +1200,27 @@ const LandTypePage = ({ entry }: { entry: LandTypeEntry }) => {
     document.getElementById('kontakt')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const testimonials = [
+    {
+      name: 'Jaanus',
+      role: 'Metsaomanik Võrumaalt',
+      quote:
+        'Pakkumine tuli kiiresti ja suhtlus oli selge. Sain rahulikult otsustada ning tehing läks lõpuks väga sujuvalt.',
+    },
+    {
+      name: 'Kristi',
+      role: 'Maaomanik Tartumaalt',
+      quote:
+        'Võrdlesin mitut varianti, kuid siin oli kõige asjalikum lähenemine. Jäime tingimustes kiiresti kokkuleppele.',
+    },
+    {
+      name: 'Raja',
+      role: 'Maaomanik Harjumaalt',
+      quote:
+        'Lubadused pidasid paika ja raha jõudis kontole kohe pärast tehingut. Väga professionaalne kogemus.',
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-surface-bg font-sans selection:bg-primary/20 selection:text-primary" id="app-root">
       <TopBanner />
@@ -1099,6 +1230,7 @@ const LandTypePage = ({ entry }: { entry: LandTypeEntry }) => {
         <ProblemHook entry={entry} />
         <LeadFormSection entry={entry} />
         <TrustStats />
+        <Testimonials title="Mida meie kliendid räägivad?" items={testimonials} />
         <Process />
         <FAQ />
       </main>
