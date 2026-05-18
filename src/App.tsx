@@ -69,7 +69,7 @@ const LAND_TYPES: LandTypeEntry[] = [
 const HomePageTopBanner = () => (
   <div className="w-full bg-primary text-white text-sm">
     <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-center gap-2 text-center">
-      <span className="opacity-90">Soovid hoopis kinnisvara müüa?</span>
+      <span className="opacity-90 font-semibold">Soovid hoopis kinnisvara müüa?</span>
       <a
         href="https://ostamesinukinnisvara.ee"
         className="inline-flex items-center gap-1 font-semibold underline-offset-2 hover:underline"
@@ -86,8 +86,8 @@ const HomePageNavbar = ({ onCtaClick }: { onCtaClick: () => void }) => {
     <header className="sticky top-0 w-full z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex justify-between items-center">
         <a className="flex items-center gap-3 text-lg md:text-xl font-bold font-display text-slate-900" href="/" id="logo">
-          <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-9 md:h-10 w-auto" />
-          <span className="hidden sm:inline">Ostame Sinu Maa</span>
+          <img src="/ostamesinumaa.svg" alt="Ostame Sinu Maa" className="h-9 md:h-10 w-auto" />
+          <span className="text-sm sm:text-base">Ostame Sinu Maa</span>
         </a>
 
         <nav className="hidden md:flex items-center gap-8">
@@ -578,31 +578,33 @@ const HomeFooter = () => (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-10 w-auto" />
+            <img src="/ostamesinumaa.svg" alt="Ostame Sinu Maa" className="h-10 w-auto" />
             <span className="text-xl font-bold font-display tracking-tight">Ostame Sinu Maa</span>
           </div>
           <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-            Ostame maid üle Eesti — kiire, mugav, aus hind. Teenust pakub FIA Solutions.
+            Ostame maid üle Eesti - kiire, mugav, aus hind.
           </p>
         </div>
 
-          <div className="flex flex-col gap-6">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-primary">Kontakt</h4>
-            <div className="flex flex-col gap-4">
-              <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+372">
-                <Phone size={16} className="text-primary" />
-                +372 55538491
-              </a>
-              <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamesinumaa.ee">
-                <Mail size={16} className="text-primary" />
-                info@ostamesinumaa.ee
-              </a>
-              <p className="text-slate-300 flex items-center gap-3 text-sm">
-                <MapPin size={16} className="text-primary" />
-                Tallinn
-              </p>
-            </div>
-          </div>
+        <div className="flex flex-col gap-4">
+          <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Kontakt</h4>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+37255538491">
+            <Phone size={16} className="text-accent" />
+            +372 55538491
+          </a>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+37259119589">
+            <Phone size={16} className="text-accent" />
+            +372 59119589
+          </a>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamesinumaa.ee">
+            <Mail size={16} className="text-accent" />
+            info@ostamesinumaa.ee
+          </a>
+          <p className="text-slate-300 flex items-center gap-3 text-sm">
+            <MapPin size={16} className="text-accent" />
+            Eesti
+          </p>
+        </div>
 
         <div className="flex flex-col gap-4">
           <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Lingid</h4>
@@ -687,8 +689,8 @@ const Navbar = ({ entry, onCtaClick }: { entry: LandTypeEntry; onCtaClick: () =>
     <header className="sticky top-0 w-full z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-6 h-16 md:h-20 flex justify-between items-center">
         <a className="flex items-center gap-3 text-lg md:text-xl font-bold font-display text-slate-900" href="/" id="logo">
-          <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-9 md:h-10 w-auto" />
-          <span className="hidden sm:inline">Ostame Sinu Maa</span>
+          <img src="/ostamesinumaa.svg" alt="Ostame Sinu Maa" className="h-9 md:h-10 w-auto" />
+          <span className="text-sm sm:text-base">Ostame Sinu Maa</span>
         </a>
 
         <nav className="hidden md:flex items-center gap-8">
@@ -783,7 +785,7 @@ const ProblemHook = ({ entry }: { entry: LandTypeEntry }) => (
         Oled {entry.label.toLowerCase()}i omanik ning ei tea, kus või kellele on {entry.headlineSuffix} müüa?
       </motion.h2>
       <p className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto">
-        Meie ostame maa otse — ilma maakleri ja vahendustasudeta. Saad ausa pakkumise ja kiire tehingu.
+        Meie ostame maa otse - ilma maakleri ja vahendustasudeta. Saad ausa pakkumise ja kiire tehingu.
       </p>
     </div>
   </section>
@@ -962,7 +964,7 @@ const LeadFormSection = ({ entry }: { entry: LandTypeEntry }) => (
     <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
       <div>
         <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
-          Saada päring — saad pakkumise 24h jooksul
+          Saada päring - saad pakkumise 24h jooksul
         </h2>
         <p className="mt-5 text-lg text-slate-600">
           Täida lühike vorm ja meie spetsialist võtab sinuga ühendust. Pakkumine on tasuta ja sind ei kohusta millekski.
@@ -971,7 +973,7 @@ const LeadFormSection = ({ entry }: { entry: LandTypeEntry }) => (
           {[
             'Tasuta ja kohustusteta pakkumine',
             'Vastame 24 tunni jooksul',
-            'Konfidentsiaalne — ainult sinu ja meie vahel',
+            'Konfidentsiaalne - ainult sinu ja meie vahel',
             'Tehing notari juures, turvaline ja kiire',
           ].map((item) => (
             <li key={item} className="flex items-start gap-3 text-slate-700">
@@ -1071,7 +1073,7 @@ const FAQ = () => {
   const items = [
     {
       q: 'Milliseid maid te ostate?',
-      a: 'Ostame igat tüüpi maid üle Eesti — elamumaa, metsamaa, põllumaa, ärimaa, tootmismaa, suvilad, krundid, rannamaad ja detailplaneeringuga krundid.',
+      a: 'Ostame igat tüüpi maid üle Eesti - elamumaa, metsamaa, põllumaa, ärimaa, tootmismaa, suvilad, krundid, rannamaad ja detailplaneeringuga krundid.',
     },
     {
       q: 'Kui kiiresti saan pakkumise?',
@@ -1079,7 +1081,7 @@ const FAQ = () => {
     },
     {
       q: 'Kas maa seisund või suurus on oluline?',
-      a: 'Ostame nii väikseid kui suuri tükke ja erinevas seisundis maid. Kui maa on hooldamata või sellega kaasnevad mingid piirangud, ütle seda päringus — leiame lahenduse.',
+      a: 'Ostame nii väikseid kui suuri tükke ja erinevas seisundis maid. Kui maa on hooldamata või sellega kaasnevad mingid piirangud, ütle seda päringus - leiame lahenduse.',
     },
     {
       q: 'Kas tehing on turvaline?',
@@ -1087,7 +1089,7 @@ const FAQ = () => {
     },
     {
       q: 'Kas te ostate ka kaugemal asuvaid maid?',
-      a: 'Jah, tegutseme üle Eesti. Asukoht ei ole takistuseks — saada päring ja vaatame koos.',
+      a: 'Jah, tegutseme üle Eesti. Asukoht ei ole takistuseks - saada päring ja vaatame koos.',
     },
   ];
   const [open, setOpen] = useState<number | null>(0);
@@ -1141,7 +1143,7 @@ const Footer = () => (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <img src="/logo.svg" alt="Ostame Sinu Maa" className="h-10 w-auto" />
+            <img src="/ostamesinumaa.svg" alt="Ostame Sinu Maa" className="h-10 w-auto" />
             <span className="text-xl font-bold font-display tracking-tight">Ostame Sinu Maa</span>
           </div>
           <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
@@ -1153,7 +1155,11 @@ const Footer = () => (
           <h4 className="text-sm font-bold uppercase tracking-wider text-accent">Kontakt</h4>
           <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+37255538491">
             <Phone size={16} className="text-accent" />
-              +372 55538491
+            +372 55538491
+          </a>
+          <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="tel:+37259119589">
+            <Phone size={16} className="text-accent" />
+            +372 59119589
           </a>
           <a className="text-slate-300 hover:text-white transition-colors flex items-center gap-3 text-sm" href="mailto:info@ostamesinumaa.ee">
             <Mail size={16} className="text-accent" />
@@ -1185,7 +1191,7 @@ const Footer = () => (
 
 const LandTypePage = ({ entry }: { entry: LandTypeEntry }) => {
   useEffect(() => {
-    const title = `Ostame sinu ${entry.headlineSuffix} — kiire, mugav, aus hind`;
+    const title = `Ostame sinu ${entry.headlineSuffix} - kiire, mugav, aus hind`;
     document.title = title;
     const desc = document.querySelector('meta[name="description"]');
     if (desc) {
